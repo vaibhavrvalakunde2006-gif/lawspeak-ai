@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LawSpeak — Contract Danger Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-gradient: linear-gradient(135deg, #0a0a0f 0%, #0d1117 50%, #0a0a0f 100%);
+      --card: rgba(255,255,255,0.04);
+      --card-border: rgba(255,255,255,0.08);
+      --card-glow: rgba(99,102,241,0.08);
+      --glass: rgba(255,255,255,0.03);
+      --glass-border: rgba(255,255,255,0.06);
+      --text: #e8e8ed;
+      --text-dim: #9ca3af;
+      --muted: #6b7280;
+      --accent: #818cf8;
+      --accent-glow: rgba(129,140,248,0.3);
+      --red: #f87171;
+      --red-bg: rgba(248,113,113,0.08);
+      --red-glow: rgba(248,113,113,0.15);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251,191,36,0.08);
+      --amber-glow: rgba(251,191,36,0.15);
+      --green: #34d399;
+      --green-bg: rgba(52,211,153,0.08);
+      --green-glow: rgba(52,211,153,0.15);
+      --blue: #60a5fa;
+      --surface-1: rgba(255,255,255,0.02);
+      --surface-2: rgba(255,255,255,0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      perspective: 1200px;
+    }
+
+    /* ── Animated Background ── */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .bg-scene::before {
+      content: '';
+      position: absolute;
+      width: 800px; height: 800px;
+      top: -200px; left: -200px;
+      background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%);
+      animation: float1 20s ease-in-out infinite;
+    }
+    .bg-scene::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      bottom: -100px; right: -100px;
+      background: radial-gradient(circle, rgba(248,113,113,0.06) 0%, transparent 70%);
+      animation: float2 25s ease-in-out infinite;
+    }
+    @keyframes float1 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33% { transform: translate(100px, 80px) scale(1.1); }
+      66% { transform: translate(-50px, 120px) scale(0.95); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33% { transform: translate(-80px, -60px) scale(1.15); }
+      66% { transform: translate(60px, -100px) scale(0.9); }
+    }
+
+    /* Grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 100%);
+    }
+
+    /* Floating particles */
+    .particle {
+      position: fixed;
+      width: 2px; height: 2px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      animation: particleDrift linear infinite;
+    }
+
+    @keyframes particleDrift {
+      0% { opacity: 0; transform: translateY(100vh) scale(0); }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+    }
+
+    /* ── Scanline effect ── */
+    .scanline {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+    }
+
+    /* ── Content wrapper ── */
+    .content-wrap {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ── Header ── */
+    header {
+      background: rgba(10,10,15,0.7);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: all 0.3s;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+    }
+
+    .logo-area { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px var(--accent-glow), 0 4px 12px rgba(0,0,0,0.3);
+      transform: translateZ(20px);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .logo:hover {
+      transform: translateZ(30px) rotateY(15deg);
+      box-shadow: 0 0 30px var(--accent-glow), 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .logo svg { width: 22px; height: 22px; fill: #ffffff; }
+    .logo-text h1 {
+      font-size: 18px; font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #e8e8ed, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .logo-text p { font-size: 12px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .badge-free {
+      font-size: 11px; font-weight: 700;
+      padding: 4px 14px; border-radius: 20px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(52,211,153,0.2);
+      box-shadow: 0 0 15px var(--green-glow);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .dark-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-dim);
+      transition: all 0.3s;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+    }
+    .dark-btn:hover {
+      background: var(--surface-1);
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 20px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    /* ── Main ── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 24px 100px;
+      transform-style: preserve-3d;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      margin-bottom: 56px;
+      transform-style: preserve-3d;
+      animation: heroIn 1s ease-out;
+    }
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(30px) rotateX(10deg); }
+      to { opacity: 1; transform: translateY(0) rotateX(0); }
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 12px; font-weight: 700;
+      padding: 6px 18px; border-radius: 24px;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid rgba(248,113,113,0.2);
+      margin-bottom: 22px;
+      box-shadow: 0 0 20px var(--red-glow);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      animation: tagPulse 3s ease-in-out infinite;
+    }
+    @keyframes tagPulse {
+      0%, 100% { box-shadow: 0 0 20px var(--red-glow); }
+      50% { box-shadow: 0 0 30px var(--red-glow), 0 0 60px rgba(248,113,113,0.08); }
+    }
+    .hero h2 {
+      font-size: 48px; font-weight: 900;
+      letter-spacing: -2px; line-height: 1.1;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #ffffff 0%, #c7d2fe 50%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+    .hero p {
+      font-size: 17px;
+      color: var(--text-dim);
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ── 3D Card base ── */
+    .card-3d {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow:
+        0 8px 32px rgba(0,0,0,0.3),
+        0 0 1px rgba(255,255,255,0.1) inset;
+      transform-style: preserve-3d;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-3d::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    }
+    .card-3d:hover {
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.4),
+        0 0 1px rgba(255,255,255,0.15) inset,
+        0 0 40px var(--card-glow);
+    }
+
+    /* ── Upload Card ── */
+    .upload-card {
+      padding: 32px;
+      margin-bottom: 28px;
+      animation: cardFloat 0.8s ease-out;
+    }
+    @keyframes cardFloat {
+      from { opacity: 0; transform: translateY(40px) rotateX(8deg); }
+      to { opacity: 1; transform: translateY(0) rotateX(0); }
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+    .tab {
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--surface-1);
+      cursor: pointer;
+      font-size: 13px; font-weight: 600;
+      color: var(--muted);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .tab::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 0;
+    }
+    .tab span { position: relative; z-index: 1; }
+    .tab.active {
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .tab.active::before { opacity: 1; }
+    .tab:not(.active):hover {
+      border-color: rgba(129,140,248,0.3);
+      color: var(--text-dim);
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      width: 100%; padding: 18px;
+      font-size: 14px; line-height: 1.7;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      background: var(--surface-1);
+      color: var(--text);
+      font-family: inherit; min-height: 200px;
+      resize: vertical;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 30px var(--accent-glow), 0 0 2px var(--accent) inset;
+    }
+    textarea::placeholder { color: var(--muted); }
+
+    .drop-zone {
+      border: 2px dashed rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 52px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: var(--surface-1);
+      position: relative;
+    }
+    .drop-zone:hover {
+      border-color: var(--accent);
+      background: rgba(99,102,241,0.05);
+      box-shadow: 0 0 40px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(99,102,241,0.08);
+      box-shadow: 0 0 60px var(--accent-glow);
+      transform: scale(1.01);
+    }
+    .drop-zone-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--card-border);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .drop-zone-icon svg { width: 24px; height: 24px; stroke: var(--accent); }
+    .drop-zone h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .drop-zone p { font-size: 13px; color: var(--muted); }
+    #file-name {
+      margin-top: 14px; font-size: 13px;
+      color: var(--accent); font-weight: 600; display: none;
+    }
+    #file-input { display: none; }
+
+    .analyse-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 17px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      letter-spacing: -0.3px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px var(--accent-glow), 0 0 40px rgba(99,102,241,0.1);
+      transform-style: preserve-3d;
+    }
+    .analyse-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+    .analyse-btn:hover::before { transform: translateX(100%); }
+    .analyse-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 8px 30px var(--accent-glow), 0 0 60px rgba(99,102,241,0.15);
+    }
+    .analyse-btn:active { transform: translateY(0) scale(0.99); }
+    .analyse-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ── Sample contracts ── */
+    .samples {
+      margin-top: 18px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .samples span { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .sample-btn {
+      font-size: 12px; padding: 5px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      background: var(--surface-1);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+    .sample-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 15px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    /* ── Loading ── */
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 64px 28px;
+      margin-bottom: 28px;
+      animation: cardFloat 0.6s ease-out;
+    }
+    .spinner-3d {
+      width: 60px; height: 60px;
+      margin: 0 auto 24px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: spinnerRotate 2s linear infinite;
+    }
+    .spinner-3d .face {
+      position: absolute;
+      inset: 0;
+      border: 3px solid transparent;
+      border-radius: 50%;
+    }
+    .spinner-3d .face:nth-child(1) {
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+    }
+    .spinner-3d .face:nth-child(2) {
+      border-right-color: var(--red);
+      animation: spin 1.5s linear infinite reverse;
+      inset: 6px;
+    }
+    .spinner-3d .face:nth-child(3) {
+      border-bottom-color: var(--green);
+      animation: spin 2s linear infinite;
+      inset: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinnerRotate {
+      0% { transform: rotateX(0) rotateY(0); }
+      100% { transform: rotateX(360deg) rotateY(180deg); }
+    }
+    #loading strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    #loading p { font-size: 14px; color: var(--muted); }
+
+    /* ── Error ── */
+    #error-box {
+      display: none;
+      background: var(--red-bg);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 0 30px var(--red-glow);
+      backdrop-filter: blur(10px);
+    }
+    #error-box strong { color: var(--red); font-size: 14px; }
+    #error-box p { font-size: 13px; color: var(--text-dim); margin-top: 6px; }
+
+    /* ── Results ── */
+    #results {
+      display: none;
+      animation: resultsIn 0.8s ease-out;
+    }
+    @keyframes resultsIn {
+      from { opacity: 0; transform: perspective(1000px) rotateX(5deg) translateY(40px); }
+      to { opacity: 1; transform: perspective(1000px) rotateX(0) translateY(0); }
+    }
+
+    .score-card {
+      padding: 32px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .score-card::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 21px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(129,140,248,0.3), transparent, rgba(248,113,113,0.2));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .gauge-wrap {
+      position: relative;
+      width: 120px; height: 120px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 20px var(--accent-glow));
+    }
+    .gauge-wrap svg { width: 120px; height: 120px; }
+    .gauge-num {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px; font-weight: 900; letter-spacing: -2px;
+    }
+    .score-info { flex: 1; min-width: 200px; }
+    .score-info h3 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .score-info p { font-size: 15px; color: var(--text-dim); line-height: 1.7; }
+
+    .stats-row { display: flex; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+    .stat-box {
+      flex: 1; min-width: 120px;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      transition: all 0.4s;
+      cursor: default;
+    }
+    .stat-box:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+    .stat-box .num {
+      font-size: 40px; font-weight: 900; letter-spacing: -2px;
+      text-shadow: 0 0 30px currentColor;
+    }
+    .stat-box .lbl {
+      font-size: 12px; color: var(--muted); margin-top: 4px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .stat-box.s-red   .num { color: var(--red); }
+    .stat-box.s-amber .num { color: var(--amber); }
+    .stat-box.s-green .num { color: var(--green); }
+    .stat-box.s-red:hover   { box-shadow: 0 0 40px var(--red-glow); }
+    .stat-box.s-amber:hover { box-shadow: 0 0 40px var(--amber-glow); }
+    .stat-box.s-green:hover { box-shadow: 0 0 40px var(--green-glow); }
+
+    .sec-label {
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 1.5px;
+      margin-bottom: 14px; margin-top: 8px;
+    }
+
+    .clause-card {
+      border-left: 4px solid transparent;
+      border-top: 1px solid var(--card-border);
+      border-right: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--card-border);
+      border-radius: 0 16px 16px 0;
+      padding: 20px 22px;
+      margin-bottom: 12px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+      position: relative;
+      overflow: hidden;
+    }
+    .clause-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+    .clause-card:hover {
+      transform: translateX(6px) translateZ(10px);
+    }
+    .clause-card.RED {
+      border-left-color: var(--red);
+      background: var(--red-bg);
+    }
+    .clause-card.RED::before { background: linear-gradient(90deg, var(--red-glow), transparent); }
+    .clause-card.RED:hover { box-shadow: 0 4px 30px var(--red-glow); }
+    .clause-card.RED:hover::before { opacity: 1; }
+
+    .clause-card.AMBER {
+      border-left-color: var(--amber);
+      background: var(--amber-bg);
+    }
+    .clause-card.AMBER::before { background: linear-gradient(90deg, var(--amber-glow), transparent); }
+    .clause-card.AMBER:hover { box-shadow: 0 4px 30px var(--amber-glow); }
+    .clause-card.AMBER:hover::before { opacity: 1; }
+
+    .clause-card.GREEN {
+      border-left-color: var(--green);
+      background: var(--green-bg);
+    }
+    .clause-card.GREEN::before { background: linear-gradient(90deg, var(--green-glow), transparent); }
+    .clause-card.GREEN:hover { box-shadow: 0 4px 30px var(--green-glow); }
+    .clause-card.GREEN:hover::before { opacity: 1; }
+
+    .clause-top {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px; gap: 12px;
+    }
+    .cat-label {
+      font-size: 11px; color: var(--muted);
+      font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .risk-badge {
+      font-size: 10px; font-weight: 800;
+      padding: 4px 12px; border-radius: 20px;
+      color: #fff; text-transform: uppercase;
+      letter-spacing: 0.5px; flex-shrink: 0;
+    }
+    .risk-badge.RED   { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 0 15px var(--red-glow); }
+    .risk-badge.AMBER { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 0 15px var(--amber-glow); }
+    .risk-badge.GREEN { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 15px var(--green-glow); }
+
+    .clause-quote {
+      font-size: 12px; color: var(--muted); font-style: italic;
+      margin-bottom: 8px; padding-left: 12px;
+      border-left: 2px solid rgba(255,255,255,0.1);
+      line-height: 1.6;
+    }
+    .clause-plain {
+      font-size: 15px; font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px; line-height: 1.5;
+    }
+    .clause-why { font-size: 13px; line-height: 1.6; }
+    .clause-card.RED   .clause-why { color: var(--red); }
+    .clause-card.AMBER .clause-why { color: var(--amber); }
+    .clause-card.GREEN .clause-why { color: var(--green); }
+
+    /* ── Bottom buttons ── */
+    .bottom-btns { display: flex; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
+    .btn-outline {
+      flex: 1; padding: 15px;
+      background: var(--surface-1);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 25px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+    .btn-solid {
+      flex: 1; padding: 15px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff; border: none;
+      border-radius: 14px;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .btn-solid:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--glass-border);
+      position: relative;
+      z-index: 10;
+    }
+    footer::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(129,140,248,0.1), transparent);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .hero h2 { font-size: 32px; }
+      .score-card { flex-direction: column; align-items: flex-start; }
+      header { padding: 14px 16px; }
+      main { padding: 32px 16px 70px; }
+    }
+
+    /* ── 3D tilt effect helper ── */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* ── Stagger animation for clauses ── */
+    .clause-card {
+      opacity: 0;
+      animation: clauseIn 0.5s ease-out forwards;
+    }
+    @keyframes clauseIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px) rotateY(-5deg);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) rotateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background Effects -->
+<div class="bg-scene"></div>
+<div class="grid-overlay"></div>
+<div class="scanline"></div>
+
+<!-- Content -->
+<div class="content-wrap">
+
+<!-- Header -->
+<header>
+  <div class="logo-area">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+    </div>
+    <div class="logo-text">
+      <h1>LawSpeak</h1>
+      <p>Contract danger detector</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-free">✦ Free</span>
+    <button class="dark-btn" onclick="toggleTheme()" id="theme-btn">☀ Light</button>
+  </div>
+</header>
+
+<!-- Main -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">⚡ AI-powered legal protection</div>
+    <h2>Know what you're signing</h2>
+    <p>Paste any contract, upload a PDF, or take a photo of a document. Get a plain English breakdown of every dangerous clause in seconds — free, instant, no lawyer needed.</p>
+  </div>
+
+  <!-- Upload -->
+  <div class="upload-card card-3d tilt-card" id="upload-section">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('text', this)"><span>✎ Paste text</span></button>
+      <button class="tab" onclick="switchTab('file', this)"><span>⬆ Upload PDF</span></button>
+      <button class="tab" onclick="switchTab('image', this)"><span>📷 Image OCR</span></button>
+    </div>
+
+    <!-- Text panel -->
+    <div id="text-panel">
+      <textarea id="contract-text"
+        placeholder="Paste your contract, terms of service, rental agreement, job offer, or any legal document here..."></textarea>
+      <div class="samples">
+        <span>Try a sample:</span>
+        <button class="sample-btn" onclick="loadSample('uber')">Uber driver terms</button>
+        <button class="sample-btn" onclick="loadSample('nda')">Job NDA</button>
+        <button class="sample-btn" onclick="loadSample('rental')">Rental agreement</button>
+      </div>
+    </div>
+
+    <!-- File panel -->
+    <div id="file-panel" style="display:none;">
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+        <div class="drop-zone-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <polyline points="9 15 12 12 15 15"/>
+          </svg>
+        </div>
+        <h3>Click to upload or drag and drop</h3>
+        <p>PDF files only — max 10MB</p>
+        <div id="file-name"></div>
+      </div>
+      <input type="file" id="file-input" accept=".pdf"/>
+    </div>
+
+    <!-- Image panel -->
+    <div id="image-panel" style="display:none;">
+      <div class="drop-zone" id="image-drop-zone" onclick="document.getElementById('image-input').click()">
+        <div class="drop-zone-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </div>
+        <h3>Click to upload or drag and drop</h3>
+        <p>JPG, PNG, or WEBP — max 10MB</p>
+        <p style="font-size:12px; color: var(--accent); margin-top:6px;">🔍 AI Vision OCR reads scanned documents automatically</p>
+        <div id="image-name"></div>
+      </div>
+      <input type="file" id="image-input" accept=".jpg,.jpeg,.png,.webp"/>
+    </div>
+
+    <button class="analyse-btn" id="analyse-btn" onclick="analyse()">⚡ Analyse Contract</button>
+  </div>
+
+  <!-- Error -->
+  <div id="error-box">
+    <strong>⚠ Something went wrong</strong>
+    <p id="error-msg"></p>
+  </div>
+
+  <!-- Loading -->
+  <div id="loading" class="card-3d">
+    <div class="spinner-3d">
+      <div class="face"></div>
+      <div class="face"></div>
+      <div class="face"></div>
+    </div>
+    <strong>Scanning your contract...</strong>
+    <p>AI is reading every clause and checking for hidden dangers</p>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <!-- Score gauge -->
+    <div class="score-card card-3d tilt-card">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+          <circle id="gauge-circle" cx="60" cy="60" r="50"
+            fill="none" stroke="#f87171" stroke-width="8"
+            stroke-dasharray="314"
+            stroke-dashoffset="314"
+            stroke-linecap="round"
+            transform="rotate(-90 60 60)"
+            filter="url(#glow)"
+            style="transition: stroke-dashoffset 1.5s ease, stroke 1s ease;"/>
+        </svg>
+        <div class="gauge-num" id="gauge-num">0</div>
+      </div>
+      <div class="score-info">
+        <h3 id="score-title">—</h3>
+        <p id="score-summary"></p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box card-3d s-red">
+        <div class="num" id="stat-red">0</div>
+        <div class="lbl">Dangerous</div>
+      </div>
+      <div class="stat-box card-3d s-amber">
+        <div class="num" id="stat-amber">0</div>
+        <div class="lbl">Attention</div>
+      </div>
+      <div class="stat-box card-3d s-green">
+        <div class="num" id="stat-green">0</div>
+        <div class="lbl">Fair</div>
+      </div>
+    </div>
+
+    <!-- Clauses -->
+    <div class="sec-label">Clause Breakdown</div>
+    <div id="clauses-list"></div>
+
+    <!-- Buttons -->
+    <div class="bottom-btns">
+      <button class="btn-outline" onclick="restart()">↻ Analyse another</button>
+      <button class="btn-solid" onclick="downloadReport()">⬇ Download report</button>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  LawSpeak — AI-powered contract analysis · Not a substitute for legal advice
+</footer>
+
+</div>
+
+<script>
+  /* ── Particles ── */
+  (function createParticles() {
+    var scene = document.querySelector('.bg-scene');
+    for (var i = 0; i < 30; i++) {
+      var p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (8 + Math.random() * 15) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+      var colors = ['#818cf8','#f87171','#34d399','#fbbf24','#60a5fa'];
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      scene.appendChild(p);
+    }
+  })();
+
+  /* ── 3D Tilt ── */
+  document.querySelectorAll('.tilt-card').forEach(function(card) {
+    card.addEventListener('mousemove', function(e) {
+      var rect = card.getBoundingClientRect();
+      var x = e.clientX - rect.left;
+      var y = e.clientY - rect.top;
+      var centerX = rect.width / 2;
+      var centerY = rect.height / 2;
+      var rotateX = ((y - centerY) / centerY) * -4;
+      var rotateY = ((x - centerX) / centerX) * 4;
+      card.style.transform = 'perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) translateZ(5px)';
+    });
+    card.addEventListener('mouseleave', function() {
+      card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+    });
+  });
+
+  /* ── Theme Toggle ── */
+  var isLight = false;
+  function toggleTheme() {
+    isLight = !isLight;
+    if (isLight) {
+      document.documentElement.style.setProperty('--bg', '#f0f0f5');
+      document.documentElement.style.setProperty('--card', 'rgba(255,255,255,0.7)');
+      document.documentElement.style.setProperty('--card-border', 'rgba(0,0,0,0.08)');
+      document.documentElement.style.setProperty('--glass-border', 'rgba(0,0,0,0.06)');
+      document.documentElement.style.setProperty('--text', '#1a1a2e');
+      document.documentElement.style.setProperty('--text-dim', '#4a4a5a');
+      document.documentElement.style.setProperty('--muted', '#6b6b7b');
+      document.documentElement.style.setProperty('--surface-1', 'rgba(0,0,0,0.02)');
+      document.documentElement.style.setProperty('--surface-2', 'rgba(0,0,0,0.04)');
+      document.querySelector('header').style.background = 'rgba(240,240,245,0.8)';
+      document.getElementById('theme-btn').textContent = '🌙 Dark';
+    } else {
+      document.documentElement.style.setProperty('--bg', '#0a0a0f');
+      document.documentElement.style.setProperty('--card', 'rgba(255,255,255,0.04)');
+      document.documentElement.style.setProperty('--card-border', 'rgba(255,255,255,0.08)');
+      document.documentElement.style.setProperty('--glass-border', 'rgba(255,255,255,0.06)');
+      document.documentElement.style.setProperty('--text', '#e8e8ed');
+      document.documentElement.style.setProperty('--text-dim', '#9ca3af');
+      document.documentElement.style.setProperty('--muted', '#6b7280');
+      document.documentElement.style.setProperty('--surface-1', 'rgba(255,255,255,0.02)');
+      document.documentElement.style.setProperty('--surface-2', 'rgba(255,255,255,0.05)');
+      document.querySelector('header').style.background = 'rgba(10,10,15,0.7)';
+      document.getElementById('theme-btn').textContent = '☀ Light';
+    }
+  }
+
+  /* ── Tab / Sample / File logic ── */
+  var currentTab = "text";
+  var selectedFile = null;
+  var selectedImage = null;
+  var lastResult = null;
+
+  var SAMPLES = {
+    uber: "This agreement is between the Driver and Uber Technologies. All disputes shall be resolved by binding arbitration only. You waive your right to a jury trial and to participate in any class action lawsuit. Uber may change the fare structure, commission rates, and these terms at any time without prior notice. Uber may share your trip data, location history, and personal information with third party advertising partners. You agree that Uber is not liable for any losses, injuries, or damages arising from use of the platform. Uber may deactivate your account at any time without explanation or appeal. You agree to indemnify Uber against any claims made by passengers.",
+    nda: "This Non-Disclosure Agreement is entered between Employee and Company. Employee agrees to keep all company information confidential indefinitely, including after termination of employment. Employee waives any right to work in a competing company for 3 years within a 500 mile radius. Company may monitor all employee communications on company devices at any time without notice. Any inventions, ideas, or work product created by employee, even outside work hours, shall be the sole property of the Company. Disputes shall be resolved by arbitration chosen by the Company. Company may terminate this agreement at any time without cause or compensation.",
+    rental: "This rental agreement is between Tenant and Landlord. Landlord may enter the premises at any time without notice for any reason. Tenant is liable for all repairs and maintenance costs regardless of cause. Security deposit may be withheld for any reason at landlord discretion. Rent may be increased at any time with 24 hours notice. Tenant waives right to withhold rent even if property is uninhabitable. Late fees of 20% apply if rent is even one day late. Tenant is liable for legal fees even if landlord loses the case."
+  };
+
+  function loadSample(key) {
+    document.getElementById("contract-text").value = SAMPLES[key];
+    if (currentTab !== "text") switchTabByName("text");
+  }
+
+  function switchTabByName(tab) {
+    currentTab = tab;
+    document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+    var idx = tab === "text" ? 0 : tab === "file" ? 1 : 2;
+    document.querySelectorAll(".tab")[idx].classList.add("active");
+    document.getElementById("text-panel").style.display  = tab === "text"  ? "block" : "none";
+    document.getElementById("file-panel").style.display  = tab === "file"  ? "block" : "none";
+    document.getElementById("image-panel").style.display = tab === "image" ? "block" : "none";
+  }
+
+  function switchTab(tab, el) {
+    currentTab = tab;
+    document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+    el.classList.add("active");
+    document.getElementById("text-panel").style.display  = tab === "text"  ? "block" : "none";
+    document.getElementById("file-panel").style.display  = tab === "file"  ? "block" : "none";
+    document.getElementById("image-panel").style.display = tab === "image" ? "block" : "none";
+  }
+
+  var fileInput  = document.getElementById("file-input");
+  var imageInput = document.getElementById("image-input");
+  var dropZone      = document.getElementById("drop-zone");
+  var imageDropZone = document.getElementById("image-drop-zone");
+
+  fileInput.addEventListener("change", function(e){
+    if (e.target.files[0]) setFile(e.target.files[0]);
+  });
+  imageInput.addEventListener("change", function(e){
+    if (e.target.files[0]) setImage(e.target.files[0]);
+  });
+
+  if (dropZone) {
+    dropZone.addEventListener("dragover", function(e){
+      e.preventDefault(); dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", function(){
+      dropZone.classList.remove("dragover");
+    });
+    dropZone.addEventListener("drop", function(e){
+      e.preventDefault(); dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+    });
+  }
+
+  if (imageDropZone) {
+    imageDropZone.addEventListener("dragover", function(e){
+      e.preventDefault(); imageDropZone.classList.add("dragover");
+    });
+    imageDropZone.addEventListener("dragleave", function(){
+      imageDropZone.classList.remove("dragover");
+    });
+    imageDropZone.addEventListener("drop", function(e){
+      e.preventDefault(); imageDropZone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) setImage(e.dataTransfer.files[0]);
+    });
+  }
+
+  function setFile(file) {
+    selectedFile = file;
+    var el = document.getElementById("file-name");
+    el.textContent = "📄 " + file.name;
+    el.style.display = "block";
+  }
+
+  function setImage(file) {
+    selectedImage = file;
+    var el = document.getElementById("image-name");
+    el.textContent = "🖼 " + file.name;
+    el.style.display = "block";
+  }
+
+  function hideError() { document.getElementById("error-box").style.display = "none"; }
+  function showError(msg) {
+    document.getElementById("error-box").style.display = "block";
+    document.getElementById("error-msg").textContent = msg;
+  }
+
+  /* ── Analyse ── */
+  function analyse() {
+    hideError();
+
+    if (currentTab === "text") {
+      var text = document.getElementById("contract-text").value.trim();
+      if (text.length < 20) { showError("Please paste some contract text first."); return; }
+    } else if (currentTab === "file") {
+      if (!selectedFile) { showError("Please select a PDF file first."); return; }
+    } else {
+      if (!selectedImage) { showError("Please select an image file first (JPG, PNG, or WEBP)."); return; }
+    }
+
+    document.getElementById("upload-section").style.display = "none";
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("results").style.display = "none";
+    document.getElementById("analyse-btn").disabled = true;
+
+    // Update loading message for image mode (slower due to AI vision)
+    if (currentTab === "image") {
+      document.querySelector("#loading p").textContent = "AI Vision is reading your document image — this may take a moment...";
+    } else {
+      document.querySelector("#loading p").textContent = "AI is reading every clause and checking for hidden dangers";
+    }
+
+    var apiBase = window.location.protocol === "file:" ? "http://localhost:8000" : "";
+    var promise;
+
+    if (currentTab === "text") {
+      var text = document.getElementById("contract-text").value.trim();
+      var fd = new FormData();
+      fd.append("text", text);
+      promise = fetch(apiBase + "/analyse", { method: "POST", body: fd });
+    } else if (currentTab === "file") {
+      var fd = new FormData();
+      fd.append("file", selectedFile);
+      promise = fetch(apiBase + "/analyse-pdf", { method: "POST", body: fd });
+    } else {
+      var fd = new FormData();
+      fd.append("file", selectedImage);
+      promise = fetch(apiBase + "/analyse-image", { method: "POST", body: fd });
+    }
+
+    promise
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        lastResult = data;
+        document.getElementById("loading").style.display = "none";
+        if (data.error) {
+          document.getElementById("upload-section").style.display = "block";
+          document.getElementById("analyse-btn").disabled = false;
+          showError(data.error);
+          return;
+        }
+        document.getElementById("results").style.display = "block";
+        renderResults(data);
+      })
+      .catch(function(){
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("upload-section").style.display = "block";
+        document.getElementById("analyse-btn").disabled = false;
+        showError("Cannot reach the server. Make sure the LawSpeak server is running on port 8000.");
+      });
+  }
+
+  /* ── Render Results ── */
+  function renderResults(data) {
+    var score = data.overall_score || 0;
+    var circ  = 314;
+    var offset = circ - (score / 100) * circ;
+    var color  = score >= 60 ? "#f87171" : score >= 30 ? "#fbbf24" : "#34d399";
+
+    var gc = document.getElementById("gauge-circle");
+    gc.style.strokeDashoffset = offset;
+    gc.style.stroke = color;
+    document.getElementById("gauge-num").textContent = score;
+    document.getElementById("gauge-num").style.color = color;
+    document.getElementById("gauge-num").style.textShadow = "0 0 30px " + color;
+
+    document.getElementById("score-title").textContent =
+      score >= 60 ? "⚠ High Risk Contract" : score >= 30 ? "⚡ Proceed with Caution" : "✓ Relatively Safe Contract";
+    document.getElementById("score-summary").textContent = data.summary || "";
+
+    var red = 0, amber = 0, green = 0;
+    (data.clauses || []).forEach(function(c){
+      if (c.risk_level === "RED") red++;
+      else if (c.risk_level === "AMBER") amber++;
+      else green++;
+    });
+
+    animateNumber("stat-red", red);
+    animateNumber("stat-amber", amber);
+    animateNumber("stat-green", green);
+
+    var sorted = (data.clauses || []).slice().sort(function(a,b){
+      return ({"RED":0,"AMBER":1,"GREEN":2}[a.risk_level]||0) -
+             ({"RED":0,"AMBER":1,"GREEN":2}[b.risk_level]||0);
+    });
+
+    var list = document.getElementById("clauses-list");
+    list.innerHTML = "";
+    sorted.forEach(function(c, idx){
+      var cat = (c.category || "general").replace(/_/g," ");
+      var d = document.createElement("div");
+      d.className = "clause-card " + c.risk_level;
+      d.style.animationDelay = (idx * 0.08) + "s";
+      d.innerHTML =
+        "<div class='clause-top'>" +
+          "<span class='cat-label'>" + cat + "</span>" +
+          "<span class='risk-badge " + c.risk_level + "'>" + c.risk_level + "</span>" +
+        "</div>" +
+        (c.original ? "<div class='clause-quote'>&ldquo;" + esc(c.original) + "&rdquo;</div>" : "") +
+        "<div class='clause-plain'>" + esc(c.plain_english) + "</div>" +
+        "<div class='clause-why'>" + esc(c.danger) + "</div>";
+      list.appendChild(d);
+    });
+  }
+
+  function animateNumber(id, target) {
+    var el = document.getElementById(id);
+    var current = 0;
+    var step = Math.max(1, Math.ceil(target / 20));
+    var timer = setInterval(function() {
+      current += step;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = current;
+    }, 40);
+  }
+
+  function esc(s) {
+    return String(s||"")
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function restart() {
+    document.getElementById("results").style.display = "none";
+    document.getElementById("upload-section").style.display = "block";
+    document.getElementById("analyse-btn").disabled = false;
+    document.getElementById("contract-text").value = "";
+    document.getElementById("file-name").style.display = "none";
+    document.getElementById("image-name").style.display = "none";
+    selectedFile = null;
+    selectedImage = null;
+    fileInput.value = "";
+    imageInput.value = "";
+    hideError();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function downloadReport() {
+    if (!lastResult) return;
+    var lines = [
+      "LAWSPEAK — CONTRACT ANALYSIS REPORT",
+      "=====================================",
+      "",
+      "DANGER SCORE: " + lastResult.overall_score + " / 100",
+      "",
+      "SUMMARY:",
+      lastResult.summary || "",
+      "",
+      "CLAUSE BREAKDOWN:",
+      "-----------------"
+    ];
+    (lastResult.clauses || []).forEach(function(c, i){
+      lines.push("");
+      lines.push((i+1) + ". [" + c.risk_level + "] " + (c.category||"").replace(/_/g," ").toUpperCase());
+      if (c.original) lines.push('   "' + c.original + '"');
+      lines.push("   Plain English: " + c.plain_english);
+      lines.push("   Risk: " + c.danger);
+    });
+    lines.push(""); lines.push("Generated by LawSpeak");
+    var blob = new Blob([lines.join("\n")], {type:"text/plain"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lawspeak-report.txt";
+    a.click();
+  }
+</script>
+</body>
+</html>

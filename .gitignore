@@ -1,0 +1,33 @@
+# Environment & Secrets
+.env
+.env.*
+backend/.env
+backend/serviceAccountKey.json
+*serviceAccountKey*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Local Databases, Logs & Binaries
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.exe
+*.old
+backend/lawspeak.db
+backend/ngrok.exe
+backend/.ngrok.exe.old
+backend/url_debug.log
+ngrok.log
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

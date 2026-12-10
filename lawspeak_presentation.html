@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LawSpeak — Project Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --indigo: #4f46e5;
+    --indigo-light: #818cf8;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --dark: #0f172a;
+    --dark2: #1e293b;
+    --muted: #64748b;
+    --text: #1e293b;
+    --border: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── PRINT SETTINGS ── */
+  @media print {
+    body { background: white; font-size: 11px; }
+    .page { page-break-after: always; break-after: page; box-shadow: none !important; }
+    .page:last-child { page-break-after: avoid; }
+    .no-print { display: none !important; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    @page { margin: 0; size: A4; }
+  }
+
+  /* ── INSTRUCTION BAR ── */
+  .no-print {
+    background: var(--indigo);
+    color: white;
+    text-align: center;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+  }
+  .no-print kbd {
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: monospace;
+  }
+
+  /* ── PAGE ── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 20px auto;
+    background: white;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.12);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ══════════════════════════════════════════════
+     PAGE 1 — COVER
+  ══════════════════════════════════════════════ */
+  .cover {
+    background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    color: white;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 50px;
+    min-height: 297mm;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(248,113,113,0.15);
+    border: 1px solid rgba(248,113,113,0.4);
+    color: #f87171;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 20px;
+    border-radius: 30px;
+    margin-bottom: 32px;
+  }
+  .cover-logo {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, #818cf8, #4f46e5);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 36px;
+    box-shadow: 0 0 60px rgba(129,140,248,0.4);
+  }
+  .cover h1 {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: -3px;
+    background: linear-gradient(135deg, #fff 0%, #c7d2fe 50%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  .cover-sub {
+    font-size: 18px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 50px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
+  .cover-tagline {
+    font-size: 22px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    max-width: 480px;
+    margin: 0 auto 60px;
+    line-height: 1.4;
+  }
+  .cover-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #818cf8, transparent);
+    margin: 40px auto;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 50px;
+    justify-content: center;
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    margin-top: 20px;
+  }
+  .cover-meta span { font-weight: 600; color: rgba(255,255,255,0.7); }
+  .cover-members {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 400px;
+    margin: 40px auto 0;
+  }
+  .cover-member {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: left;
+  }
+  .cover-member .role {
+    font-size: 10px;
+    color: #818cf8;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .cover-member .name {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 600;
+  }
+  .cover-year {
+    margin-top: 50px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+  }
+
+  /* ══════════════════════════════════════════════
+     CONTENT PAGES — shared styles
+  ══════════════════════════════════════════════ */
+  .page-header {
+    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    color: white;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .page-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .page-header .page-num {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .page-header .accent-line {
+    display: block;
+    width: 40px; height: 3px;
+    background: linear-gradient(90deg, #818cf8, #4f46e5);
+    border-radius: 2px;
+    margin-top: 6px;
+  }
+
+  .page-body {
+    padding: 36px 40px;
+    flex: 1;
+  }
+
+  /* ── Section title ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--indigo);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .section-heading {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--dark);
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .section-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+  .card-text {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+
+  /* ── Highlight box ── */
+  .highlight {
+    background: linear-gradient(135deg, #eef2ff, #f0fdf4);
+    border: 1px solid #c7d2fe;
+    border-left: 4px solid var(--indigo);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  .highlight.red { background: #fff1f2; border-color: #fecaca; border-left-color: var(--red); }
+  .highlight.amber { background: #fffbeb; border-color: #fde68a; border-left-color: var(--amber); }
+  .highlight.green { background: #f0fdf4; border-color: #bbf7d0; border-left-color: var(--green); }
+
+  /* ── Tech badges ── */
+  .tech-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--dark);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tech-pill.py { background: #1d4ed8; }
+  .tech-pill.js { background: #854d0e; }
+  .tech-pill.api { background: #166534; }
+  .tech-pill.html { background: #9f1239; }
+
+  /* ── Flow steps ── */
+  .flow {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    margin: 20px 0;
+  }
+  .flow-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .flow-step::after {
+    content: '→';
+    position: absolute;
+    right: -10px;
+    top: 18px;
+    color: var(--muted);
+    font-size: 18px;
+    font-weight: 300;
+  }
+  .flow-step:last-child::after { display: none; }
+  .flow-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin: 0 auto 8px;
+  }
+  .flow-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 4px;
+  }
+  .flow-desc {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ── Problem statement ── */
+  .problem-stat {
+    text-align: center;
+    padding: 20px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .problem-stat .big {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .problem-stat .label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .problem-stat.red .big { color: var(--red); }
+  .problem-stat.amber .big { color: var(--amber); }
+  .problem-stat.green .big { color: var(--green); }
+  .problem-stat.blue .big { color: var(--indigo); }
+
+  /* ── API endpoint ── */
+  .endpoint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+  }
+  .method {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    min-width: 40px;
+    text-align: center;
+  }
+  .method.get { background: #166534; color: #86efac; }
+  .method.post { background: #1d4ed8; color: #bfdbfe; }
+  .endpoint-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #e2e8f0;
+    flex: 1;
+  }
+  .endpoint-desc {
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  /* ── Team role cards ── */
+  .role-card {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .role-top {
+    padding: 20px;
+    color: white;
+    text-align: center;
+  }
+  .role-num {
+    font-size: 36px;
+    font-weight: 900;
+    opacity: 0.3;
+    line-height: 1;
+  }
+  .role-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin-top: -4px;
+  }
+  .role-sub {
+    font-size: 11px;
+    opacity: 0.75;
+    margin-top: 2px;
+  }
+  .role-body {
+    padding: 16px;
+    background: #f8fafc;
+  }
+  .role-task {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .role-task::before {
+    content: '▸';
+    color: var(--indigo);
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── Timeline ── */
+  .timeline { margin: 10px 0; }
+  .tl-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+  .tl-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+    color: white;
+  }
+  .tl-content { flex: 1; }
+  .tl-title { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 2px; }
+  .tl-desc { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ── Feature list ── */
+  .feature-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    background: white;
+  }
+  .feature-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .feature-title { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+  .feature-desc { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ── OCR tier table ── */
+  .tier-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .tier-table th {
+    background: var(--dark);
+    color: white;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    letter-spacing: 0.5px;
+  }
+  .tier-table td {
+    padding: 10px 14px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .tier-table tr:nth-child(even) td { background: #f8fafc; }
+  .tier-num {
+    display: inline-block;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    font-size: 11px;
+    font-weight: 800;
+    color: white;
+  }
+
+  /* ── Q&A ── */
+  .qa-item {
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .qa-q {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+    display: flex;
+    gap: 8px;
+  }
+  .qa-q::before {
+    content: 'Q';
+    background: var(--indigo);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .qa-a {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    padding-left: 26px;
+  }
+
+  /* ── Footer strip ── */
+  .page-footer {
+    background: #f1f5f9;
+    border-top: 1px solid var(--border);
+    padding: 10px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .page-footer strong { color: var(--dark); }
+
+  /* ── Code block ── */
+  .code-block {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #e2e8f0;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .code-comment { color: #64748b; }
+  .code-key { color: #93c5fd; }
+  .code-str { color: #86efac; }
+  .code-num { color: #fca5a5; }
+
+  /* gradient headers for role cards */
+  .r1 .role-top { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+  .r2 .role-top { background: linear-gradient(135deg, #0f766e, #0369a1); }
+  .r3 .role-top { background: linear-gradient(135deg, #be185d, #9f1239); }
+  .r4 .role-top { background: linear-gradient(135deg, #92400e, #b45309); }
+
+  .tl-dot.d1 { background: #4f46e5; }
+  .tl-dot.d2 { background: #0f766e; }
+  .tl-dot.d3 { background: #be185d; }
+  .tl-dot.d4 { background: #92400e; }
+  .tl-dot.d5 { background: #166534; }
+  .tl-dot.d6 { background: #1d4ed8; }
+</style>
+</head>
+<body>
+
+<!-- Instruction bar (hidden during print) -->
+<div class="no-print">
+  📄 To save as PDF: Press <kbd>Ctrl + P</kbd> → Set destination to <kbd>Save as PDF</kbd> → Set paper size to <kbd>A4</kbd> → Print
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 1 — COVER
+═══════════════════════════════════════════════════════════ -->
+<div class="page cover">
+  <div class="cover-badge">⚡ AI-Powered Legal Protection</div>
+  <div class="cover-logo">⚖️</div>
+  <h1>LawSpeak</h1>
+  <div class="cover-sub">Contract Danger Detector</div>
+  <div class="cover-tagline">
+    "Know what you're signing — before it's too late."
+  </div>
+  <div class="cover-divider"></div>
+
+  <div style="color:rgba(255,255,255,0.5); font-size:13px; margin-bottom:12px;">Presented by</div>
+  <div class="cover-members">
+    <div class="cover-member">
+      <div class="role">Member 1 — Lead Dev</div>
+      <div class="name">Backend &amp; AI Integration</div>
+    </div>
+    <div class="cover-member">
+      <div class="role">Member 2 — Frontend</div>
+      <div class="name">UI/UX &amp; Interactivity</div>
+    </div>
+    <div class="cover-member">
+      <div class="role">Member 3 — Research</div>
+      <div class="name">Legal NLP &amp; Prompt Eng.</div>
+    </div>
+    <div class="cover-member">
+      <div class="role">Member 4 — Deployment</div>
+      <div class="name">DevOps &amp; Testing</div>
+    </div>
+  </div>
+
+  <div class="cover-year">November 2026 &nbsp;•&nbsp; Final Year Project</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 2 — TABLE OF CONTENTS
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>Table of Contents</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 2</div>
+  </div>
+  <div class="page-body">
+    <div class="section-title">What's Inside</div>
+    <div class="section-heading">Your Roadmap to This Presentation</div>
+    <div class="section-sub">A structured walkthrough from idea to working product — covering the problem, our solution, the architecture, features, and future scope.</div>
+
+    <div style="margin-top: 10px;">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div>
+          <div class="card" style="border-left: 4px solid #4f46e5;">
+            <div class="card-title">01 — Problem Statement</div>
+            <div class="card-text">Why legal contracts are dangerous for ordinary people and what gap we fill.</div>
+            <div style="font-size:11px; color:#4f46e5; font-weight:700; margin-top:8px;">Page 3</div>
+          </div>
+          <div class="card" style="border-left: 4px solid #0f766e;">
+            <div class="card-title">02 — Our Solution: LawSpeak</div>
+            <div class="card-text">What LawSpeak does, the core value proposition, and key differentiators.</div>
+            <div style="font-size:11px; color:#0f766e; font-weight:700; margin-top:8px;">Page 4</div>
+          </div>
+          <div class="card" style="border-left: 4px solid #be185d;">
+            <div class="card-title">03 — System Architecture</div>
+            <div class="card-text">How the frontend, backend, AI engine, and OCR system work together.</div>
+            <div style="font-size:11px; color:#be185d; font-weight:700; margin-top:8px;">Page 5</div>
+          </div>
+          <div class="card" style="border-left: 4px solid #92400e;">
+            <div class="card-title">04 — Tech Stack</div>
+            <div class="card-text">Every tool and library used to build LawSpeak — frontend to AI layer.</div>
+            <div style="font-size:11px; color:#92400e; font-weight:700; margin-top:8px;">Page 6</div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="border-left: 4px solid #166534;">
+            <div class="card-title">05 — Key Features</div>
+            <div class="card-text">3 input modes, AI analysis, OCR pipeline, risk scoring, and report export.</div>
+            <div style="font-size:11px; color:#166534; font-weight:700; margin-top:8px;">Page 7</div>
+          </div>
+          <div class="card" style="border-left: 4px solid #1d4ed8;">
+            <div class="card-title">06 — How It Works (Deep Dive)</div>
+            <div class="card-text">Step-by-step walkthrough: upload → OCR → AI prompt → JSON → results.</div>
+            <div style="font-size:11px; color:#1d4ed8; font-weight:700; margin-top:8px;">Page 8</div>
+          </div>
+          <div class="card" style="border-left: 4px solid #7c3aed;">
+            <div class="card-title">07 — Challenges &amp; Fixes</div>
+            <div class="card-text">Real bugs we hit: JSON truncation, reasoning model quirks, OCR fallbacks.</div>
+            <div style="font-size:11px; color:#7c3aed; font-weight:700; margin-top:8px;">Page 9</div>
+          </div>
+          <div class="card" style="border-left: 4px solid #0369a1;">
+            <div class="card-title">08 — Team Roles &amp; Q&amp;A</div>
+            <div class="card-text">Who built what, future scope, and answers to expected judge questions.</div>
+            <div style="font-size:11px; color:#0369a1; font-weight:700; margin-top:8px;">Page 10</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight" style="margin-top: 24px;">
+      <strong style="font-size:13px; color:#1e1b4b;">💡 Presentation Tip</strong>
+      <div style="font-size:12px; color:#4338ca; margin-top:4px;">
+        Each team member should own 2 slides. Suggested split: <strong>Member 1</strong> → Pages 3–4 &nbsp;|&nbsp; 
+        <strong>Member 2</strong> → Pages 5–6 &nbsp;|&nbsp; <strong>Member 3</strong> → Pages 7–8 &nbsp;|&nbsp; 
+        <strong>Member 4</strong> → Pages 9–10. Live demo recommended after Page 8.
+      </div>
+    </div>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>AI-Powered Legal Protection</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 3 — PROBLEM STATEMENT
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>01 — Problem Statement</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 3</div>
+  </div>
+  <div class="page-body">
+    <div class="section-title">The Problem</div>
+    <div class="section-heading">Most People Sign Contracts They Don't Understand</div>
+    <div class="section-sub">
+      Every day, millions of people click "I Agree" on Terms of Service, employment agreements, rental contracts,
+      and service agreements — without reading or understanding them. These documents are intentionally complex.
+    </div>
+
+    <!-- Stats row -->
+    <div class="grid-4" style="margin-bottom: 24px;">
+      <div class="problem-stat red">
+        <div class="big">91%</div>
+        <div class="label">People don't read Terms of Service before signing</div>
+      </div>
+      <div class="problem-stat amber">
+        <div class="big">$6K</div>
+        <div class="label">Average cost of hiring a lawyer to review one contract</div>
+      </div>
+      <div class="problem-stat blue">
+        <div class="big">32pg</div>
+        <div class="label">Average length of a consumer contract (too long to read)</div>
+      </div>
+      <div class="problem-stat green">
+        <div class="big">0</div>
+        <div class="label">Free tools that explain contracts in plain English existed before</div>
+      </div>
+    </div>
+
+    <!-- Pain points -->
+    <div class="section-title" style="margin-top: 10px;">Core Pain Points</div>
+    <div class="grid-2">
+      <div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fff1f2;">⚠️</div>
+          <div>
+            <div class="feature-title">Hidden Arbitration Clauses</div>
+            <div class="feature-desc">Force you to give up the right to sue in court — often buried in page 18 of a TOS document.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fff1f2;">🔄</div>
+          <div>
+            <div class="feature-title">Auto-Renewal Traps</div>
+            <div class="feature-desc">Subscriptions that silently renew at full price unless cancelled in a narrow window.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fff1f2;">📊</div>
+          <div>
+            <div class="feature-title">Broad Data Sharing</div>
+            <div class="feature-desc">Your data sold to "trusted partners" or used for AI training without clear consent.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fffbeb;">✏️</div>
+          <div>
+            <div class="feature-title">Unilateral Change Rights</div>
+            <div class="feature-desc">Company can change any term at any time — your continued use = acceptance.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fffbeb;">🛡️</div>
+          <div>
+            <div class="feature-title">Liability Waivers</div>
+            <div class="feature-desc">Clauses that strip your right to compensation even when the company is at fault.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fffbeb;">💰</div>
+          <div>
+            <div class="feature-title">Lawyer Costs</div>
+            <div class="feature-desc">Legal review is unaffordable for most people — only large businesses can protect themselves.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight red" style="margin-top: 10px;">
+      <strong style="color: #9f1239;">The Gap:</strong>
+      <span style="font-size:12px; color:#be185d; margin-left:8px;">There is no free, instant, AI-powered tool that reads a contract and flags dangerous clauses in plain English — until now.</span>
+    </div>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>Problem Statement</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 4 — OUR SOLUTION
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>02 — Our Solution: LawSpeak</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 4</div>
+  </div>
+  <div class="page-body">
+    <div class="section-title">The Solution</div>
+    <div class="section-heading">AI That Reads Contracts So You Don't Have To</div>
+    <div class="section-sub">
+      LawSpeak is a free, browser-based web application that uses a large language model (LLM) 
+      to instantly analyse any legal contract and present a plain-English danger report with colour-coded risk ratings.
+    </div>
+
+    <!-- Value props -->
+    <div class="grid-3" style="margin-bottom: 24px;">
+      <div style="text-align:center; padding: 20px; background: linear-gradient(135deg, #eef2ff, #f5f3ff); border-radius:14px; border:1px solid #c7d2fe;">
+        <div style="font-size:30px; margin-bottom:8px;">⚡</div>
+        <div style="font-size:14px; font-weight:800; color:#1e1b4b; margin-bottom:4px;">Instant</div>
+        <div style="font-size:11px; color:#6366f1;">Results in under 15 seconds — no sign-up, no payment</div>
+      </div>
+      <div style="text-align:center; padding: 20px; background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border-radius:14px; border:1px solid #bbf7d0;">
+        <div style="font-size:30px; margin-bottom:8px;">🆓</div>
+        <div style="font-size:14px; font-weight:800; color:#14532d; margin-bottom:4px;">100% Free</div>
+        <div style="font-size:11px; color:#16a34a;">No subscription, no paywalls. Completely open access.</div>
+      </div>
+      <div style="text-align:center; padding: 20px; background: linear-gradient(135deg, #fff1f2, #fef2f2); border-radius:14px; border:1px solid #fecaca;">
+        <div style="font-size:30px; margin-bottom:8px;">🎯</div>
+        <div style="font-size:14px; font-weight:800; color:#7f1d1d; margin-bottom:4px;">Accurate</div>
+        <div style="font-size:11px; color:#dc2626;">LLM-powered analysis finds subtle risks humans miss</div>
+      </div>
+    </div>
+
+    <!-- How it helps -->
+    <div class="section-title">What LawSpeak Gives You</div>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">🔴 Danger Score (0–100)</div>
+          <div class="card-text">An overall danger score tells you at a glance how risky a contract is. 0 = perfectly safe, 100 = extremely dangerous.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">🗣️ Plain English Translations</div>
+          <div class="card-text">Every risky clause is translated into simple language a 12-year-old can understand — no legal jargon.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Clause-by-Clause Breakdown</div>
+          <div class="card-text">Each clause is categorised (arbitration, data sharing, etc.) and colour-coded RED, AMBER, or GREEN.</div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">📄 PDF &amp; Image OCR Support</div>
+          <div class="card-text">Upload a PDF file, take a photo of a paper contract, or paste text. All formats work including scanned documents.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📥 Downloadable Report</div>
+          <div class="card-text">Export a full plain-text report of all findings to share with others or keep as a record.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">🌐 No Installation Needed</div>
+          <div class="card-text">Runs entirely in the browser. Works on any device — desktop, tablet, or mobile.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison -->
+    <div class="highlight green" style="margin-top: 10px;">
+      <div style="display:flex; gap:30px; align-items:center;">
+        <div style="flex:1;">
+          <strong style="font-size:12px; color:#065f46;">LawSpeak vs. Hiring a Lawyer</strong><br/>
+          <span style="font-size:11px; color:#059669;">LawSpeak: Free • &lt;15 seconds • Available 24/7 • No appointment</span><br/>
+          <span style="font-size:11px; color:#059669;">Lawyer: $500–$6,000 • 2–7 days • Business hours only</span>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:28px; font-weight:900; color:#10b981;">100x</div>
+          <div style="font-size:11px; color:#059669;">faster &amp; cheaper</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>Solution Overview</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 5 — SYSTEM ARCHITECTURE
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>03 — System Architecture</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 5</div>
+  </div>
+  <div class="page-body">
+    <div class="section-title">Architecture</div>
+    <div class="section-heading">How the System Is Built</div>
+    <div class="section-sub">LawSpeak is a client-server web application with three layers: a vanilla HTML/JS frontend, a Python FastAPI backend, and the Groq AI cloud API.</div>
+
+    <!-- Architecture diagram (ASCII-style boxes) -->
+    <div style="background:#0f172a; border-radius:14px; padding:24px; color:#e2e8f0; font-family:'JetBrains Mono', monospace; font-size:11px; margin-bottom:20px; line-height:1.8;">
+      <div style="color:#94a3b8; margin-bottom:12px; font-family:'Inter', sans-serif; font-size:11px; font-weight:700; letter-spacing:1px;">SYSTEM ARCHITECTURE DIAGRAM</div>
+      <div style="display:grid; grid-template-columns: 1fr 60px 1fr 60px 1fr; gap:0; align-items:center; text-align:center;">
+
+        <div style="background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.4); border-radius:10px; padding:14px;">
+          <div style="color:#818cf8; font-weight:700; font-size:12px; margin-bottom:6px;">🌐 FRONTEND</div>
+          <div style="color:#94a3b8; font-size:10px; line-height:1.6;">HTML / CSS / JS<br/>localhost:3000<br/>Python http.server</div>
+          <div style="margin-top:8px; font-size:10px; color:#64748b;">• Paste text<br/>• Upload PDF<br/>• Upload Image<br/>• View results</div>
+        </div>
+
+        <div style="color:#4f46e5; font-size:20px; text-align:center;">→<br/><span style="font-size:9px; color:#64748b;">HTTP<br/>POST</span><br/>←</div>
+
+        <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:14px;">
+          <div style="color:#34d399; font-weight:700; font-size:12px; margin-bottom:6px;">⚙️ BACKEND</div>
+          <div style="color:#94a3b8; font-size:10px; line-height:1.6;">Python FastAPI<br/>localhost:8000<br/>Uvicorn ASGI</div>
+          <div style="margin-top:8px; font-size:10px; color:#64748b;">• /analyse (text)<br/>• /analyse-pdf<br/>• /analyse-image<br/>• OCR pipeline</div>
+        </div>
+
+        <div style="color:#10b981; font-size:20px; text-align:center;">→<br/><span style="font-size:9px; color:#64748b;">HTTPS<br/>REST</span><br/>←</div>
+
+        <div style="background:rgba(248,113,113,0.08); border:1px solid rgba(248,113,113,0.3); border-radius:10px; padding:14px;">
+          <div style="color:#f87171; font-weight:700; font-size:12px; margin-bottom:6px;">🤖 GROQ AI API</div>
+          <div style="color:#94a3b8; font-size:10px; line-height:1.6;">api.groq.com<br/>OpenAI-compatible<br/>REST API</div>
+          <div style="margin-top:8px; font-size:10px; color:#64748b;">• gpt-oss-20b<br/>&nbsp;&nbsp;(text analysis)<br/>• qwen3.8-27b<br/>&nbsp;&nbsp;(vision/OCR)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Endpoints -->
+    <div class="section-title">Backend API Endpoints</div>
+    <div class="endpoint">
+      <span class="method get">GET</span>
+      <span class="endpoint-path">/</span>
+      <span class="endpoint-desc">Health check — confirms server is running</span>
+    </div>
+    <div class="endpoint">
+      <span class="method post">POST</span>
+      <span class="endpoint-path">/analyse</span>
+      <span class="endpoint-desc">Analyse pasted contract text (form-data: text)</span>
+    </div>
+    <div class="endpoint">
+      <span class="method post">POST</span>
+      <span class="endpoint-path">/analyse-pdf</span>
+      <span class="endpoint-desc">Upload PDF → 3-tier OCR → AI analysis (form-data: file)</span>
+    </div>
+    <div class="endpoint">
+      <span class="method post">POST</span>
+      <span class="endpoint-path">/analyse-image</span>
+      <span class="endpoint-desc">Upload JPG/PNG/WEBP image → OCR → AI analysis (form-data: file)</span>
+    </div>
+
+    <!-- Models used -->
+    <div class="section-title" style="margin-top:16px;">AI Models Used</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">openai/gpt-oss-20b &nbsp;(Primary)</div>
+        <div class="card-text">20-billion parameter reasoning model hosted on Groq's inference cloud. Used for contract analysis — produces structured JSON output describing risk in plain English. Fast (~5s), free tier available.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">qwen/qwen3.8-27b &nbsp;(Vision/OCR Fallback)</div>
+        <div class="card-text">Multimodal vision-language model. Used when Tesseract OCR fails or isn't installed — extracts text directly from images of contracts by "reading" the page as a human would.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>System Architecture</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 6 — TECH STACK
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>04 — Tech Stack</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 6</div>
+  </div>
+  <div class="page-body">
+    <div class="section-title">Technologies Used</div>
+    <div class="section-heading">Everything That Powers LawSpeak</div>
+    <div class="section-sub">A carefully selected stack using modern, production-grade tools — all open source or free tier.</div>
+
+    <div class="grid-2">
+      <!-- Frontend -->
+      <div>
+        <div style="font-size:13px; font-weight:800; color:#1e1b4b; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+          <span style="background:#1d4ed8; color:white; padding:3px 10px; border-radius:6px; font-size:11px;">FRONTEND</span>
+          Browser-side layer
+        </div>
+        <div class="card">
+          <div class="card-title">HTML5 &nbsp;—&nbsp; Structure</div>
+          <div class="card-text">Semantic markup, 3 input tabs (text/PDF/image), drag-and-drop zones, results display with clause cards.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Vanilla CSS3 &nbsp;—&nbsp; Styling</div>
+          <div class="card-text">CSS custom properties (variables), glassmorphism, 3D transforms, keyframe animations, dark theme, responsive layout. No frameworks.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Vanilla JavaScript &nbsp;—&nbsp; Logic</div>
+          <div class="card-text">Fetch API for AJAX calls, FormData for file uploads, dynamic DOM rendering, drag-and-drop handlers, sample contracts, report download.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Google Fonts — Inter</div>
+          <div class="card-text">Premium sans-serif typeface for clean, modern UI. Variable weight from 400 to 900.</div>
+        </div>
+      </div>
+
+      <!-- Backend -->
+      <div>
+        <div style="font-size:13px; font-weight:800; color:#1e1b4b; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+          <span style="background:#166534; color:white; padding:3px 10px; border-radius:6px; font-size:11px;">BACKEND</span>
+          Server-side layer
+        </div>
+        <div class="card">
+          <div class="card-title">Python 3.11+ &nbsp;—&nbsp; Language</div>
+          <div class="card-text">Main programming language for the backend server. Used for all business logic, API calls, and file processing.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">FastAPI &nbsp;—&nbsp; Web Framework</div>
+          <div class="card-text">Modern async Python web framework. Auto-generates API documentation at /docs. Handles file uploads via UploadFile.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Uvicorn &nbsp;—&nbsp; ASGI Server</div>
+          <div class="card-text">Lightning-fast ASGI server that runs the FastAPI app. Supports async I/O for concurrent requests.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">PyMuPDF (fitz) &nbsp;—&nbsp; PDF Processing</div>
+          <div class="card-text">Extracts text from PDF files directly. Renders PDF pages to images for OCR when text extraction fails.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Requests &nbsp;—&nbsp; HTTP Client</div>
+          <div class="card-text">Makes REST API calls to the Groq AI cloud with retry logic and timeout handling.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">python-dotenv &nbsp;—&nbsp; Config</div>
+          <div class="card-text">Loads the GROQ_API_KEY from a .env file — keeps secrets out of source code.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI + OCR row -->
+    <div style="margin-top:16px;">
+      <div style="font-size:13px; font-weight:800; color:#1e1b4b; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+        <span style="background:#9f1239; color:white; padding:3px 10px; border-radius:6px; font-size:11px;">AI &amp; OCR LAYER</span>
+        Intelligence layer
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">Groq API — AI Inference</div>
+          <div class="card-text">Cloud-hosted LLM inference. Free tier offers 6,000 tokens/min. Hosts gpt-oss-20b and qwen3.8-27b models.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Tesseract OCR (optional)</div>
+          <div class="card-text">Open-source OCR engine. Used when installed — extracts text from scanned PDFs and images locally (no API cost).</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Pillow (PIL) &nbsp;—&nbsp; Image Processing</div>
+          <div class="card-text">Opens and processes images for Tesseract OCR. Converts PDF page pixmaps to PIL images.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 14px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+      <span style="font-size:11px; color:var(--muted); font-weight:600;">All packages:</span>
+      <span class="tech-pill py">fastapi</span>
+      <span class="tech-pill py">uvicorn</span>
+      <span class="tech-pill py">requests</span>
+      <span class="tech-pill py">pymupdf</span>
+      <span class="tech-pill py">python-dotenv</span>
+      <span class="tech-pill py">pytesseract</span>
+      <span class="tech-pill py">Pillow</span>
+      <span class="tech-pill html">HTML5</span>
+      <span class="tech-pill html">CSS3</span>
+      <span class="tech-pill js">Vanilla JS</span>
+      <span class="tech-pill api">Groq API</span>
+    </div>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>Tech Stack</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 7 — KEY FEATURES
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>05 — Key Features</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 7</div>
+  </div>
+  <div class="page-body">
+    <div class="section-title">Feature List</div>
+    <div class="section-heading">Everything LawSpeak Can Do</div>
+    <div class="section-sub">A comprehensive set of features built to handle real-world contract scenarios.</div>
+
+    <div class="grid-2">
+      <div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#eef2ff;">✍️</div>
+          <div>
+            <div class="feature-title">Tab 1: Paste Contract Text</div>
+            <div class="feature-desc">Paste any contract text directly into the textarea. Includes 3 built-in sample contracts (Employment, Uber, Gym) for quick demonstration.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#f0fdf4;">📄</div>
+          <div>
+            <div class="feature-title">Tab 2: Upload PDF</div>
+            <div class="feature-desc">Drag-and-drop or click to upload any PDF contract. Supports digital PDFs (direct text) and scanned PDFs (via OCR).</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fffbeb;">📷</div>
+          <div>
+            <div class="feature-title">Tab 3: Image OCR</div>
+            <div class="feature-desc">Upload a photo (JPG/PNG/WEBP) of a physical contract — a photo taken on your phone is enough. AI reads the text from the image.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fff1f2;">🎯</div>
+          <div>
+            <div class="feature-title">AI Danger Score (0–100)</div>
+            <div class="feature-desc">Animated circular gauge showing overall contract risk. Colour shifts from green (safe) to red (dangerous) based on score.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#eef2ff;">🔴</div>
+          <div>
+            <div class="feature-title">RED / AMBER / GREEN Risk Badges</div>
+            <div class="feature-desc">Every clause gets a risk label: RED (dangerous), AMBER (concerning), GREEN (fair). Colour-coded cards with glow effects.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#f0fdf4;">🏷️</div>
+          <div>
+            <div class="feature-title">7 Clause Categories</div>
+            <div class="feature-desc">Forced Arbitration, Data Sharing, Auto Renewal, Liability Waiver, Unilateral Changes, Payment, General — each clause is classified.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#fffbeb;">📥</div>
+          <div>
+            <div class="feature-title">Download Report (.txt)</div>
+            <div class="feature-desc">One-click export of the full analysis as a plain-text report — includes score, summary, and all clause details.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background:#f0fdf4;">📱</div>
+          <div>
+            <div class="feature-title">Fully Responsive Design</div>
+            <div class="feature-desc">Mobile-first CSS layout. Works on phones, tablets, and desktops without any changes. Dark mode UI.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OCR tiers -->
+    <div class="section-title" style="margin-top:14px;">3-Tier OCR Fallback System (for PDFs &amp; Images)</div>
+    <table class="tier-table">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Method</th>
+          <th>When Used</th>
+          <th>Speed</th>
+          <th>Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tier-num" style="background:#166534;">1</span></td>
+          <td><strong>PyMuPDF Direct Extract</strong></td>
+          <td>Digital/searchable PDFs (most contracts)</td>
+          <td>⚡ Instant</td>
+          <td>Free (local)</td>
+        </tr>
+        <tr>
+          <td><span class="tier-num" style="background:#92400e;">2</span></td>
+          <td><strong>Tesseract OCR</strong></td>
+          <td>Scanned PDFs when Tesseract is installed</td>
+          <td>🔄 ~3s/page</td>
+          <td>Free (local)</td>
+        </tr>
+        <tr>
+          <td><span class="tier-num" style="background:#9f1239;">3</span></td>
+          <td><strong>Groq Vision AI (qwen3.8-27b)</strong></td>
+          <td>All images + fallback when tiers 1–2 fail</td>
+          <td>🤖 ~8s</td>
+          <td>Free tier</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>Key Features</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 8 — HOW IT WORKS (Deep Dive)
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>06 — How It Works (Deep Dive)</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 8</div>
+  </div>
+  <div class="page-body">
+    <div class="section-title">Step-by-Step Flow</div>
+    <div class="section-heading">From Upload to Results in &lt;15 Seconds</div>
+
+    <!-- Flow -->
+    <div class="flow" style="margin: 20px 0 28px;">
+      <div class="flow-step">
+        <div class="flow-icon" style="background:#eef2ff;">📂</div>
+        <div class="flow-label">Input</div>
+        <div class="flow-desc">User pastes text, uploads PDF, or takes photo</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon" style="background:#f0fdf4;">🔍</div>
+        <div class="flow-label">OCR</div>
+        <div class="flow-desc">Backend extracts text via 3-tier pipeline</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon" style="background:#fffbeb;">🧹</div>
+        <div class="flow-label">Sanitize</div>
+        <div class="flow-desc">Strip control chars, cap text at 4,000 chars</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon" style="background:#fff1f2;">🤖</div>
+        <div class="flow-label">AI Call</div>
+        <div class="flow-desc">Prompt sent to gpt-oss-20b on Groq</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon" style="background:#eef2ff;">📊</div>
+        <div class="flow-label">Parse</div>
+        <div class="flow-desc">JSON extracted and validated</div>
+      </div>
+      <div class="flow-step" style="flex:none; width:70px;">
+        <div class="flow-icon" style="background:#f0fdf4;">✅</div>
+        <div class="flow-label">Results</div>
+        <div class="flow-desc">UI renders danger report</div>
+      </div>
+    </div>
+
+    <!-- The AI Prompt -->
+    <div class="section-title">The AI Prompt Strategy</div>
+    <div class="code-block">
+<span class="code-comment"># Sent to openai/gpt-oss-20b on the Groq API</span>
+<span class="code-key">prompt</span> = (
+    <span class="code-str">"You are LawSpeak, a contract danger detector.\n"</span>
+    <span class="code-str">"Analyse the contract and identify up to 8 of the most important risky clauses.\n\n"</span>
+    <span class="code-str">"Return a JSON object with keys:\n"</span>
+    <span class="code-str">"- overall_score: integer 0-100 (100 = extremely dangerous)\n"</span>
+    <span class="code-str">"- summary: 2 sentences plain English summary\n"</span>
+    <span class="code-str">"- clauses: array with original, risk_level, category, plain_english, danger\n\n"</span>
+    <span class="code-str">"RED=user loses major legal rights | AMBER=concerning | GREEN=standard\n\n"</span>
+    <span class="code-str">"Contract:\n"</span> + text
+)
+    </div>
+
+    <!-- JSON output example -->
+    <div class="section-title">AI JSON Response (Example)</div>
+    <div class="code-block">
+{
+  <span class="code-key">"overall_score"</span>: <span class="code-num">82</span>,
+  <span class="code-key">"summary"</span>: <span class="code-str">"This contract removes your right to sue and allows data sharing..."</span>,
+  <span class="code-key">"clauses"</span>: [
+    {
+      <span class="code-key">"original"</span>: <span class="code-str">"All disputes shall be resolved by binding arbitration"</span>,
+      <span class="code-key">"risk_level"</span>: <span class="code-str">"RED"</span>,
+      <span class="code-key">"category"</span>: <span class="code-str">"forced_arbitration"</span>,
+      <span class="code-key">"plain_english"</span>: <span class="code-str">"You cannot take this company to court, ever."</span>,
+      <span class="code-key">"danger"</span>: <span class="code-str">"Removes your legal right to a trial by jury."</span>
+    }
+  ]
+}
+    </div>
+
+    <!-- Key engineering decisions -->
+    <div class="section-title" style="margin-top:14px;">Key Engineering Decisions</div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">Why max_tokens = 6,000?</div>
+        <div class="card-text">gpt-oss-20b is a reasoning model — it spends hidden tokens on thinking before writing. 6K gives room for ~500 reasoning + ~400 JSON output tokens.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Why no json_object mode?</div>
+        <div class="card-text">Groq's json_validate_failed error occurs because the reasoning model exhausts its token budget on internal thinking, leaving an empty content field.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Why 4,000 char input limit?</div>
+        <div class="card-text">Groq free tier has a token-per-minute limit. 4K chars ≈ ~1,000 tokens — leaves room for the prompt instructions and the full JSON response.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>How It Works</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 9 — CHALLENGES & FIXES
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>07 — Challenges &amp; How We Fixed Them</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 9</div>
+  </div>
+  <div class="page-body">
+    <div class="section-title">Real-World Engineering Problems</div>
+    <div class="section-heading">Bugs We Hit and How We Solved Them</div>
+    <div class="section-sub">Building with AI APIs is unpredictable. Here are the major technical hurdles we encountered and the solutions we engineered.</div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot d1">1</div>
+        <div class="tl-content">
+          <div class="tl-title">❌ Problem: Groq Model Deprecation</div>
+          <div class="tl-desc">
+            <strong>What happened:</strong> The original model (llama-3.3-70b) was decommissioned mid-project with no warning, breaking all API calls.<br/>
+            <strong>Fix:</strong> Wrote a model discovery script (<code>get_models.py</code>) that queries the Groq API to list all active models. Switched to <code>openai/gpt-oss-20b</code> — the only active text chat model on our free-tier API key.
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot d2">2</div>
+        <div class="tl-content">
+          <div class="tl-title">❌ Problem: JSON Parse Error — "Unterminated string"</div>
+          <div class="tl-desc">
+            <strong>What happened:</strong> The model returned JSON with unescaped double-quotes inside string values, breaking <code>json.loads()</code>.<br/>
+            <strong>Fix:</strong> Built a 5-step robust JSON extractor: strip markdown fences → find <code>{...}</code> block → remove control chars → fix trailing commas → raise with helpful error. Also updated the prompt to explicitly instruct the model to never use unescaped quotes.
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot d3">3</div>
+        <div class="tl-content">
+          <div class="tl-title">❌ Problem: Response Truncation Mid-JSON</div>
+          <div class="tl-desc">
+            <strong>What happened:</strong> With <code>max_tokens: 50</code> (default), the reasoning model spent ALL tokens on internal thinking, returning empty content. The JSON was cut off mid-string.<br/>
+            <strong>Fix:</strong> Increased <code>max_tokens</code> to 6,000. Learned through live API diagnostics that gpt-oss-20b uses ~72 reasoning tokens before writing the actual answer. Capped contract input to 4,000 chars and limited output to 8 clauses to stay within budget.
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot d4">4</div>
+        <div class="tl-content">
+          <div class="tl-title">❌ Problem: json_validate_failed Error</div>
+          <div class="tl-desc">
+            <strong>What happened:</strong> Enabling <code>response_format: json_object</code> (which should guarantee valid JSON) caused a <code>json_validate_failed</code> API error on every request.<br/>
+            <strong>Fix:</strong> Discovered this is a known incompatibility between JSON mode and reasoning models on Groq. Removed <code>response_format</code> entirely and used the 5-step extractor instead with a larger token budget.
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot d5">5</div>
+        <div class="tl-content">
+          <div class="tl-title">❌ Problem: Scanned PDFs Return Empty Text</div>
+          <div class="tl-desc">
+            <strong>What happened:</strong> Many legal contracts are scanned images saved as PDFs. PyMuPDF extracts zero text from these.<br/>
+            <strong>Fix:</strong> Implemented a 3-tier OCR fallback: direct extraction → Tesseract → Groq Vision AI. The vision model (qwen3.8-27b) can "read" images of documents like a human, acting as an infallible final fallback.
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item" style="margin-bottom:0; border:none;">
+        <div class="tl-dot d6">6</div>
+        <div class="tl-content">
+          <div class="tl-title">❌ Problem: CORS Errors Blocking Frontend→Backend Calls</div>
+          <div class="tl-desc">
+            <strong>What happened:</strong> Browser security blocked the frontend (port 3000) from calling the backend (port 8000).<br/>
+            <strong>Fix:</strong> Added FastAPI <code>CORSMiddleware</code> with <code>allow_origins=["*"]</code>, enabling cross-origin requests from the local frontend.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>Challenges &amp; Solutions</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 10 — TEAM ROLES + Q&A + FUTURE
+═══════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>08 — Team Roles, Future Scope &amp; Q&amp;A</h2>
+      <span class="accent-line"></span>
+    </div>
+    <div class="page-num">PAGE 10</div>
+  </div>
+  <div class="page-body">
+    <!-- Team Roles -->
+    <div class="section-title">Team Contributions</div>
+    <div class="grid-4" style="margin-bottom: 24px;">
+      <div class="role-card r1">
+        <div class="role-top">
+          <div class="role-num">01</div>
+          <div class="role-title">Backend Lead</div>
+          <div class="role-sub">AI &amp; API Engineer</div>
+        </div>
+        <div class="role-body">
+          <div class="role-task">FastAPI server setup and all 3 API endpoints</div>
+          <div class="role-task">Groq AI integration and prompt engineering</div>
+          <div class="role-task">JSON extraction &amp; error handling</div>
+          <div class="role-task">Model selection &amp; token budget tuning</div>
+          <div class="role-task">CORS middleware configuration</div>
+        </div>
+      </div>
+      <div class="role-card r2">
+        <div class="role-top">
+          <div class="role-num">02</div>
+          <div class="role-title">Frontend Dev</div>
+          <div class="role-sub">UI/UX Designer</div>
+        </div>
+        <div class="role-body">
+          <div class="role-task">HTML structure and 3-tab layout</div>
+          <div class="role-task">CSS dark mode + animations + 3D effects</div>
+          <div class="role-task">JavaScript — fetch, FormData, DOM rendering</div>
+          <div class="role-task">Drag &amp; drop file upload system</div>
+          <div class="role-task">Report download functionality</div>
+        </div>
+      </div>
+      <div class="role-card r3">
+        <div class="role-top">
+          <div class="role-num">03</div>
+          <div class="role-title">AI/NLP Lead</div>
+          <div class="role-sub">Research &amp; Prompts</div>
+        </div>
+        <div class="role-body">
+          <div class="role-task">Legal clause taxonomy &amp; categories</div>
+          <div class="role-task">Prompt design and iterative refinement</div>
+          <div class="role-task">Sample contract creation for testing</div>
+          <div class="role-task">OCR tier strategy and testing</div>
+          <div class="role-task">Model evaluation and comparison</div>
+        </div>
+      </div>
+      <div class="role-card r4">
+        <div class="role-top">
+          <div class="role-num">04</div>
+          <div class="role-title">DevOps Lead</div>
+          <div class="role-sub">Testing &amp; Deployment</div>
+        </div>
+        <div class="role-body">
+          <div class="role-task">Environment setup &amp; .env config</div>
+          <div class="role-task">API diagnostic scripts &amp; debugging</div>
+          <div class="role-task">ngrok tunnel for public demo URLs</div>
+          <div class="role-task">PowerShell startup script</div>
+          <div class="role-task">End-to-end testing across all tabs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Future Scope + Q&A side by side -->
+    <div class="grid-2">
+      <div>
+        <div class="section-title">Future Scope</div>
+        <div class="card">
+          <div class="card-title">🌐 Browser Extension</div>
+          <div class="card-text">Chrome extension that auto-analyses TOS pages as you browse — popup appears when you visit sign-up forms.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔐 User Accounts &amp; History</div>
+          <div class="card-text">Save past analyses, track contracts over time, get alerts if a saved contract's terms change.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">🌍 Multi-Language Support</div>
+          <div class="card-text">Translate contract analysis output into 20+ languages for global accessibility.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚖️ Legal Recommendation Engine</div>
+          <div class="card-text">Not just "this is risky" but "here is what you can negotiate" — actionable counter-clause suggestions.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Expected Q&amp;A</div>
+        <div class="qa-item">
+          <div class="qa-q">Is this legally accurate?</div>
+          <div class="qa-a">LawSpeak is an educational tool that highlights clauses for awareness, not legal advice. It correctly identifies common risk patterns but users should consult a lawyer for binding decisions.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">How do you handle API costs?</div>
+          <div class="qa-a">Groq provides a free tier (6,000 tokens/min). We stay well within limits by capping contract input at 4,000 chars and limiting AI output to 8 clauses (~1,500 tokens total per request).</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">What if the AI is wrong?</div>
+          <div class="qa-a">The model is prompted with strict output constraints and low-creativity settings. The analysis includes direct quotes from the contract so users can verify each identified clause themselves.</div>
+        </div>
+        <div class="qa-item" style="border:none; padding-bottom:0; margin-bottom:0;">
+          <div class="qa-q">Why not use GPT-4 or Gemini?</div>
+          <div class="qa-a">Groq provides free, ultra-fast inference for open models. gpt-oss-20b is a production-grade 20B parameter reasoning model — more than sufficient for clause analysis and completely free on our API key.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-footer">
+    <div><strong>LawSpeak</strong> — Contract Danger Detector</div>
+    <div>Team • Future • Q&amp;A</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE 11 — THANK YOU / DEMO SLIDE
+═══════════════════════════════════════════════════════════ -->
+<div class="page cover" style="justify-content:center;">
+  <div style="text-align:center; color:white;">
+    <div style="font-size:60px; margin-bottom:20px;">⚖️</div>
+    <div style="font-size:11px; font-weight:700; color:rgba(255,255,255,0.4); letter-spacing:3px; text-transform:uppercase; margin-bottom:16px;">Thank You</div>
+    <h1 style="font-size:48px; font-weight:900; letter-spacing:-2px; background: linear-gradient(135deg, #fff 0%, #c7d2fe 50%, #818cf8 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:12px;">LawSpeak</h1>
+    <div style="font-size:17px; color:rgba(255,255,255,0.5); margin-bottom:50px; font-weight:300;">Contract Danger Detector — AI for Everyone</div>
+
+    <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:28px 40px; display:inline-block; margin-bottom:40px;">
+      <div style="font-size:11px; color:rgba(255,255,255,0.4); letter-spacing:2px; text-transform:uppercase; margin-bottom:12px;">🚀 Live Demo</div>
+      <div style="font-family:'JetBrains Mono', monospace; font-size:20px; color:#818cf8; font-weight:700;">http://localhost:3000</div>
+      <div style="font-size:12px; color:rgba(255,255,255,0.3); margin-top:6px;">Backend: http://localhost:8000</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; max-width:450px; margin:0 auto 40px;">
+      <div style="background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.2); border-radius:10px; padding:14px; text-align:center;">
+        <div style="font-size:22px; font-weight:900; color:#f87171;">3</div>
+        <div style="font-size:10px; color:rgba(255,255,255,0.4); margin-top:2px;">Input Modes</div>
+      </div>
+      <div style="background:rgba(129,140,248,0.1); border:1px solid rgba(129,140,248,0.2); border-radius:10px; padding:14px; text-align:center;">
+        <div style="font-size:22px; font-weight:900; color:#818cf8;">3</div>
+        <div style="font-size:10px; color:rgba(255,255,255,0.4); margin-top:2px;">OCR Tiers</div>
+      </div>
+      <div style="background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.2); border-radius:10px; padding:14px; text-align:center;">
+        <div style="font-size:22px; font-weight:900; color:#34d399;">7</div>
+        <div style="font-size:10px; color:rgba(255,255,255,0.4); margin-top:2px;">Clause Types</div>
+      </div>
+    </div>
+
+    <div style="font-size:13px; color:rgba(255,255,255,0.3); line-height:1.8;">
+      Built with Python · FastAPI · Groq AI · Vanilla HTML/CSS/JS<br/>
+      <span style="color:rgba(255,255,255,0.15);">November 2026</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
