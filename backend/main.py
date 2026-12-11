@@ -200,52 +200,82 @@ def ask_groq_vision(image_b64: str, mime: str = "image/png") -> str:
     raise Exception(f"Vision API error: {result}")
 
 
-# ── PDF text extraction — 3-tier fallback ────────────────────────────────────
+def _render_page_for_vision(page: fitz.Page) -> bytes:
+    """Render a PDF page to a size-bounded JPEG suitable for Groq Vision OCR."""
+    rect = page.rect
+    max_dim = max(rect.width, rect.height, 1)
+    scale = min(2.0, 1800.0 / max_dim)
+    pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+    return pix.tobytes("jpeg", jpg_quality=85)
+
+
+# ── PDF text extraction — hybrid per-page 3-tier fallback ────────────────────
 def extract_text_from_pdf(pdf_bytes: bytes) -> tuple[str, str]:
     pdf = fitz.open(stream=pdf_bytes, filetype="pdf")
 
-    # Tier 1: PyMuPDF direct text
-    tier1_text = "".join(page.get_text() for page in pdf)
-    if len(tier1_text.strip()) >= 100:
-        pdf.close()
-        return tier1_text, "direct"
-
-    # Tier 2: Tesseract OCR
-    if TESSERACT_AVAILABLE:
-        try:
-            parts = []
-            for page in pdf:
-                mat = fitz.Matrix(300 / 72, 300 / 72)
-                pix = page.get_pixmap(matrix=mat)
-                img = Image.open(io.BytesIO(pix.tobytes("png")))
-                parts.append(pytesseract.image_to_string(img))
-            tess_text = "\n".join(parts)
-            if len(tess_text.strip()) >= 50:
-                pdf.close()
-                return tess_text, "tesseract"
-        except Exception:
-            pass
-
-    # Tier 3: Groq Vision
-    vision_parts = []
+    parts = []
+    methods_used = []
     total_chars = 0
-    for page_num, page in enumerate(pdf):
-        if page_num >= 3 or total_chars >= 4000:
-            break
-        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
-        b64 = base64.b64encode(pix.tobytes("png")).decode()
-        try:
-            page_text = ask_groq_vision(b64, "image/png")
-        except Exception:
-            # If earlier pages already yielded enough text, use what we have
-            if total_chars >= 100:
-                break
-            raise
-        vision_parts.append(page_text)
-        total_chars += len(page_text)
+    vision_pages = 0
 
-    pdf.close()
-    return "\n".join(vision_parts), "vision"
+    try:
+        for page_num, page in enumerate(pdf):
+            if page_num >= 10 or total_chars >= 4000:
+                break
+
+            # Tier 1: PyMuPDF direct text on this page
+            direct = page.get_text().strip()
+            if len(direct) >= 50:
+                parts.append(direct)
+                total_chars += len(direct)
+                if "direct" not in methods_used:
+                    methods_used.append("direct")
+                continue
+
+            # Tier 2: Tesseract OCR on this scanned/image page (local)
+            tess_done = False
+            if TESSERACT_AVAILABLE:
+                try:
+                    mat = fitz.Matrix(300 / 72, 300 / 72)
+                    pix = page.get_pixmap(matrix=mat, alpha=False)
+                    img = Image.open(io.BytesIO(pix.tobytes("png")))
+                    tess_text = pytesseract.image_to_string(img).strip()
+                    if len(tess_text) >= 20:
+                        parts.append(tess_text)
+                        total_chars += len(tess_text)
+                        if "tesseract" not in methods_used:
+                            methods_used.append("tesseract")
+                        tess_done = True
+                except Exception:
+                    pass
+            if tess_done:
+                continue
+
+            # Tier 3: Groq Vision OCR fallback (Render / when Tesseract unavailable)
+            if vision_pages >= 3:
+                continue
+
+            jpg_bytes = _render_page_for_vision(page)
+            b64 = base64.b64encode(jpg_bytes).decode()
+            try:
+                page_text = ask_groq_vision(b64, "image/jpeg").strip()
+            except Exception:
+                # If earlier pages already yielded usable text, keep what we have
+                if total_chars >= 100:
+                    break
+                raise
+
+            vision_pages += 1
+            if page_text:
+                parts.append(page_text)
+                total_chars += len(page_text)
+                if "vision" not in methods_used:
+                    methods_used.append("vision")
+    finally:
+        pdf.close()
+
+    method = "+".join(methods_used) if methods_used else "none"
+    return "\n".join(parts), method
 
 
 # ── Image OCR ─────────────────────────────────────────────────────────────────

@@ -1144,9 +1144,11 @@
     document.getElementById("results").style.display = "none";
     document.getElementById("analyse-btn").disabled = true;
 
-    // Update loading message for image mode (slower due to AI vision)
+    // Update loading message for image/PDF OCR modes
     if (currentTab === "image") {
       document.querySelector("#loading p").textContent = "AI Vision is reading your document image — this may take a moment...";
+    } else if (currentTab === "file") {
+      document.querySelector("#loading p").textContent = "Extracting PDF text (using OCR if scanned) and checking for hidden dangers...";
     } else {
       document.querySelector("#loading p").textContent = "AI is reading every clause and checking for hidden dangers";
     }
