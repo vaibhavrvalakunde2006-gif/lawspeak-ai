@@ -163,12 +163,15 @@ def ask_groq_vision(image_b64: str, mime: str = "image/png") -> str:
     }
 
     result = {}
-    for attempt in range(3):
+    for attempt in range(2):
         try:
-            response = requests.post(url, headers=headers, json=data, timeout=180)
-            result = response.json()
+            response = requests.post(url, headers=headers, json=data, timeout=45)
+            try:
+                result = response.json()
+            except ValueError:
+                raise Exception(f"Vision API returned HTTP {response.status_code}: {response.text[:200]}")
         except Exception as exc:
-            if attempt < 2:
+            if attempt < 1:
                 time.sleep(2)
                 continue
             raise Exception(f"Vision API request failed: {exc}")
@@ -181,17 +184,17 @@ def ask_groq_vision(image_b64: str, mime: str = "image/png") -> str:
         if "exceed the enforced limit" in err_msg:
             break
 
-        if attempt < 2:
+        if attempt < 1:
             wait_s = 2.0
             if response.status_code == 429:
                 retry_after = response.headers.get("retry-after")
                 m = re.search(r"try again in\s+(\d+(?:\.\d+)?)s", err_msg, re.IGNORECASE)
                 if retry_after and retry_after.replace(".", "", 1).isdigit():
-                    wait_s = min(float(retry_after), 20.0)
+                    wait_s = min(float(retry_after), 8.0)
                 elif m:
-                    wait_s = min(float(m.group(1)) + 0.5, 20.0)
+                    wait_s = min(float(m.group(1)) + 0.5, 8.0)
                 else:
-                    wait_s = 10.0
+                    wait_s = 5.0
             time.sleep(wait_s)
 
     raise Exception(f"Vision API error: {result}")
@@ -227,7 +230,7 @@ def extract_text_from_pdf(pdf_bytes: bytes) -> tuple[str, str]:
     vision_parts = []
     total_chars = 0
     for page_num, page in enumerate(pdf):
-        if page_num >= 5 or total_chars >= 4000:
+        if page_num >= 3 or total_chars >= 4000:
             break
         pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
         b64 = base64.b64encode(pix.tobytes("png")).decode()

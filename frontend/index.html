@@ -1170,7 +1170,20 @@
     }
 
     promise
-      .then(function(res){ return res.json(); })
+      .then(function(res){
+        return res.text().then(function(body){
+          var data = null;
+          try { data = JSON.parse(body); } catch (e) {}
+          if (!res.ok) {
+            var detail = (data && (data.error || data.detail)) || body.replace(/<[^>]+>/g, " ").trim().slice(0, 180);
+            throw new Error("Server returned HTTP " + res.status + (detail ? ": " + detail : ""));
+          }
+          if (!data) {
+            throw new Error("Server returned an unexpected non-JSON response.");
+          }
+          return data;
+        });
+      })
       .then(function(data){
         lastResult = data;
         document.getElementById("loading").style.display = "none";
@@ -1183,11 +1196,17 @@
         document.getElementById("results").style.display = "block";
         renderResults(data);
       })
-      .catch(function(){
+      .catch(function(err){
         document.getElementById("loading").style.display = "none";
         document.getElementById("upload-section").style.display = "block";
         document.getElementById("analyse-btn").disabled = false;
-        showError("Cannot reach the server. Make sure the LawSpeak server is running on port 8000.");
+        if (err && err.message && err.message.indexOf("Server returned") === 0) {
+          showError(err.message);
+        } else if (window.location.protocol === "file:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+          showError("Cannot reach the server. Make sure the LawSpeak server is running on port 8000.");
+        } else {
+          showError("Request failed or timed out reaching " + window.location.origin + ". If Render is waking up or redeploying, wait 30-60 seconds and try again.");
+        }
       });
   }
 
