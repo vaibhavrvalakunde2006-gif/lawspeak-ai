@@ -156,9 +156,13 @@ def ask_groq_vision(image_b64: str, mime: str = "image/png") -> str:
                 ],
             }
         ],
-        "max_tokens": 4096,
+        # Keep well under Groq's 1000 OTPM limit for qwen/qwen3.8-27b on on_demand tier,
+        # and disable reasoning tokens so the budget goes purely to extracted text.
+        "max_tokens": 800,
+        "reasoning_effort": "none",
     }
 
+    result = {}
     for attempt in range(3):
         try:
             response = requests.post(url, headers=headers, json=data, timeout=180)
@@ -172,8 +176,23 @@ def ask_groq_vision(image_b64: str, mime: str = "image/png") -> str:
         if "choices" in result:
             return result["choices"][0]["message"]["content"]
 
+        err_msg = result.get("error", {}).get("message", "") if isinstance(result, dict) else ""
+        # Permanent per-request limit violation won't succeed on retry
+        if "exceed the enforced limit" in err_msg:
+            break
+
         if attempt < 2:
-            time.sleep(2)
+            wait_s = 2.0
+            if response.status_code == 429:
+                retry_after = response.headers.get("retry-after")
+                m = re.search(r"try again in\s+(\d+(?:\.\d+)?)s", err_msg, re.IGNORECASE)
+                if retry_after and retry_after.replace(".", "", 1).isdigit():
+                    wait_s = min(float(retry_after), 20.0)
+                elif m:
+                    wait_s = min(float(m.group(1)) + 0.5, 20.0)
+                else:
+                    wait_s = 10.0
+            time.sleep(wait_s)
 
     raise Exception(f"Vision API error: {result}")
 
@@ -206,12 +225,21 @@ def extract_text_from_pdf(pdf_bytes: bytes) -> tuple[str, str]:
 
     # Tier 3: Groq Vision
     vision_parts = []
+    total_chars = 0
     for page_num, page in enumerate(pdf):
-        if page_num >= 5:
+        if page_num >= 5 or total_chars >= 4000:
             break
         pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
         b64 = base64.b64encode(pix.tobytes("png")).decode()
-        vision_parts.append(ask_groq_vision(b64, "image/png"))
+        try:
+            page_text = ask_groq_vision(b64, "image/png")
+        except Exception:
+            # If earlier pages already yielded enough text, use what we have
+            if total_chars >= 100:
+                break
+            raise
+        vision_parts.append(page_text)
+        total_chars += len(page_text)
 
     pdf.close()
     return "\n".join(vision_parts), "vision"
