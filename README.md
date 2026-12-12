@@ -3,7 +3,7 @@
 LawSpeak is an AI-powered tool that automatically reads contracts, Terms of Service, NDAs, and rental agreements to spot dangerous or unfair legal clauses in seconds. It provides a plain English breakdown of every risky clause—free, instant, and with no lawyer needed!
 
 ## 🚀 Live Demo
-**Try it out here:** [https://lawspeak.onrender.com/](https://lawspeak.onrender.com/)
+**Try it out here:** [https://lawspeak.onrender.com/](https://lawspeak-ai.onrender.com/)
 
 ## 🛠️ Features
 - **Instant Analysis:** Paste any legal text, upload a PDF, or scan a document image.
